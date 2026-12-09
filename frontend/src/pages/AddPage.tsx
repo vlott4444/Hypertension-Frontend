@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
-  createHypertensionStage, fetchHypertensionDraft, fetchHypertensionStages,
+  createHypertensionStage, fetchHypertensionDraft,
   publishHypertensionStage,
 } from "../store/stagesSlice";
 import { useAppDispatch, useAppSelector } from "../store/store";
@@ -17,13 +17,20 @@ export function AddPage() {
   const [dbp, setDbp] = useState(90);
   const [image, setImage] = useState<File | null>(null);
   const [video, setVideo] = useState<File | null>(null);
-  const [note, setNote] = useState("");
+  const [created, setCreated] = useState(false);
+  const [draftReady, setDraftReady] = useState(false);
   useEffect(() => {
-    if (authenticated) void dispatch(fetchHypertensionDraft());
-  }, [authenticated, dispatch]);
-  const create = async (publish: boolean) => {
+    setCreated(false);
+    setDraftReady(false);
     if (!authenticated) return;
-    setNote("");
+    let active = true;
+    void dispatch(fetchHypertensionDraft()).then(result => {
+      if (active && fetchHypertensionDraft.fulfilled.match(result)) setDraftReady(true);
+    });
+    return () => { active = false; };
+  }, [authenticated, dispatch]);
+  const createDraft = async () => {
+    if (!authenticated || loading || created || !title.trim() || !description.trim()) return;
     const form = new FormData();
     form.append("title", title.trim());
     form.append("description", description.trim());
@@ -33,17 +40,13 @@ export function AddPage() {
     if (video) form.append("video", video);
     const result = await dispatch(createHypertensionStage(form));
     if (!createHypertensionStage.fulfilled.match(result)) return;
-    if (!publish) { setNote(`Черновик №${result.payload.id} сохранён.`); return; }
-    const published = await dispatch(publishHypertensionStage(result.payload.id));
-    if (!publishHypertensionStage.fulfilled.match(published)) return;
-    void dispatch(fetchHypertensionStages());
-    navigate("/stages");
+    setCreated(true);
+    setDraftReady(true);
   };
   const publishDraft = async () => {
-    if (!draft || draft.status !== "Draft") return;
+    if (!authenticated || loading || !draftReady || !draft || draft.status !== "Draft") return;
     const result = await dispatch(publishHypertensionStage(draft.id));
     if (publishHypertensionStage.fulfilled.match(result)) {
-      void dispatch(fetchHypertensionStages());
       navigate("/stages");
     }
   };
@@ -53,11 +56,14 @@ export function AddPage() {
   </main>;
   return <main className="draft-shell"><div className="draft-content">
     <h1>Новая стадия гипертонии</h1>
-    {draft && draft.status === "Draft" && <div className="existing-draft">
-      <strong>Ваш черновик №{draft.id}: {draft.title}</strong>
-      <button type="button" className="publish-button" disabled={loading} onClick={() => { void publishDraft(); }}>Опубликовать черновик</button>
+    {draftReady && draft && draft.status === "Draft" && <div className="existing-draft">
+      <strong>Черновик №{draft.id}: {draft.title}</strong>
+      <p>{draft.description}</p>
+      <p>САД {draft.systolic_bp} / ДАД {draft.diastolic_bp} мм рт. ст.</p>
+      <small>{created ? "Черновик сохранён. Нажмите «Опубликовать»." : "Можно опубликовать этот черновик или заполнить форму для новой карточки."}</small>
     </div>}
-    <form onSubmit={e => { e.preventDefault(); void create(false); }}>
+    <form onSubmit={e => { e.preventDefault(); void createDraft(); }}>
+      <fieldset disabled={loading || created} style={{ border: 0, padding: 0, margin: 0, minWidth: 0 }}>
       <div className="draft-field"><label htmlFor="new_title">Название</label>
         <input id="new_title" type="text" value={title} onChange={e => setTitle(e.target.value)} disabled={loading} required maxLength={160}/></div>
       <div className="draft-field text-field"><label htmlFor="new_description">Описание</label>
@@ -73,11 +79,12 @@ export function AddPage() {
         <small>Загрузится через Go API в MinIO.</small></div>
       <div className="draft-field"><label htmlFor="new_video">Видео</label>
         <input id="new_video" type="file" accept="video/*" disabled={loading} onChange={e => setVideo(e.target.files?.[0] || null)}/></div>
+      </fieldset>
       {error && <p className="api-warning" role="alert">{error}</p>}
-      {note && <p className="api-connected" role="status">{note}</p>}
-      <button type="submit" className="publish-button" disabled={loading}>Сохранить черновик</button>
-      <button type="button" className="publish-button publish-secondary" disabled={loading || !title.trim() || !description.trim()}
-        onClick={() => { void create(true); }}>Создать и опубликовать</button>
+      <button type="submit" className="publish-button" disabled={loading || created}>Далее</button>
+      <button type="button" className="publish-button publish-secondary"
+        disabled={loading || !draftReady || !draft || draft.status !== "Draft"}
+        onClick={() => { void publishDraft(); }}>Опубликовать</button>
     </form>
   </div></main>;
 }

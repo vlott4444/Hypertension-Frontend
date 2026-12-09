@@ -58,7 +58,7 @@ func main() {
 		var stored ds.User
 		res := db.
 			Where("username = ?", u.Username).
-			FirstOrCreate(&stored, u)
+			Attrs(u).FirstOrCreate(&stored)
 		if res.Error != nil {
 			panic(res.Error)
 		}
@@ -206,7 +206,7 @@ func main() {
 
 		result := db.
 			Where("title = ?", service.Title).
-			FirstOrCreate(&stored)
+			Attrs(service).FirstOrCreate(&stored)
 
 		if result.Error != nil {
 			panic(result.Error)
@@ -237,7 +237,7 @@ func main() {
 		res := db.
 			Where("user_id = ? AND hypertension_stage_id = ?",
 				like.UserID, like.HypertensionStageID).
-			FirstOrCreate(&stored, like)
+			Attrs(like).FirstOrCreate(&stored)
 
 		if res.Error != nil {
 			panic(res.Error)

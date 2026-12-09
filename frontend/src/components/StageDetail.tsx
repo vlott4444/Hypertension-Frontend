@@ -1,12 +1,11 @@
 import { useEffect } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { StageImage, StageVideo } from "../components/StageMedia";
-import { StageActions } from "../components/StageActions";
+import { Link, useNavigate } from "react-router-dom";
+import { StageImage, StageVideo } from "./StageMedia";
+import { StageActions } from "./StageActions";
 import { fetchHypertensionStage } from "../store/stagesSlice";
 import { useAppDispatch, useAppSelector } from "../store/store";
 
-export function DetailPage() {
-  const { id } = useParams();
+export function StageDetail({ id }: { id: string }) {
   const navigate = useNavigate();
   const dispatch = useAppDispatch();
   const { selected: stage, loading, error } = useAppSelector(s => s.hypertensionStages);

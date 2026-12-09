@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { useParams } from "react-router-dom";
+import { StageDetail } from "../components/StageDetail";
 import { StageFilter } from "../components/StageFilter";
 import { StageCard } from "../components/StageCard";
 import { ApiStatus } from "../components/ApiStatus";
@@ -8,6 +10,11 @@ import { useAppDispatch, useAppSelector } from "../store/store";
 import type { StageFilters } from "../types";
 
 export function GridPage() {
+  const { id } = useParams();
+  return id === undefined ? <GridList/> : <StageDetail key={id} id={id}/>;
+}
+
+function GridList() {
   const dispatch = useAppDispatch();
   const { items, loading } = useAppSelector(s => s.hypertensionStages);
   const filters = useAppSelector(s => s.hypertensionFilters);

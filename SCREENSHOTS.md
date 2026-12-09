@@ -4,8 +4,8 @@
 2. `http://localhost:3000/stages`: mock и фильтры.
 3. `docker compose start backend`; `/feed` — реальная карточка.
 4. `/stages` — опубликованный список Go.
-5. `/stages/4` — карточка по ID Go.
-6. `/login` войти под `test_user / test_pass`, `/add` — создать и опубликовать карточку.
+5. `/login` — страница входа; войти под `test_user / test_pass`.
+6. `/add` — заполнить форму, нажать «Далее» (POST, Draft), затем «Опубликовать» (PUT только с ID). Подробная карточка `/stages/4` доступна внутри плитки.
 7. В Adminer/PostgreSQL изменить `title` опубликованной карточки. Обновить `/stages`.
 8. Поменять `systolic_bp` той же карточки, обновить диапазон фильтра во фронтенде.
 9. После входа Redux DevTools показывает true; после F5 false, но Application → Local Storage содержит `hypertension.jwt`.
