@@ -12,7 +12,6 @@ export const store = configureStore({
     hypertensionStages: stagesReducer,
     hypertensionFeed: feedReducer,
   },
-  // Redux Toolkit enables redux-thunk and Redux DevTools by default.
 });
 
 if (import.meta.env.DEV) {

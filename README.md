@@ -4,7 +4,7 @@
 
 ## Запуск одним способом (Docker Desktop)
 
-Из корня распакованного архива:
+
 
 ```bash
 docker compose up --build -d
